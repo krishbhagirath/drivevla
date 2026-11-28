@@ -1,5 +1,5 @@
 # Machine C — RTX 4090 simulation machine. Copy to rtx4090.local.yaml (gitignored).
-# OS / CPU / RAM / storage are UNVERIFIED until issue #5 is complete.
+# OS / CPU / RAM / storage are UNVERIFIED until issue #4 is complete.
 machine: rtx4090
 device: cuda
 gpus: [0]
@@ -8,11 +8,11 @@ carla:
   host: 127.0.0.1
   port: 2000
   traffic_manager_port: 8000
-  version: "TBD (#6)"
+  version: "TBD (#4)"
 paths:
   repo_root: .
   work_root: ${DRIVEVLA_WORK}
   recordings_root: ${DRIVEVLA_WORK}/recordings
 storage:
-  budget_gb: TBD             # set after #5 measures free space
+  budget_gb: TBD             # set after #4 measures free space
   is_permanent_archive: TBD

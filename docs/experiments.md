@@ -14,12 +14,12 @@
 
 | ID | Config | Issue |
 |---|---|---|
-| A1 | CNN behaviour-cloning baseline | #24, #31 |
-| A2 | Frozen VLM + learned head | #38 |
-| A3 | LoRA-fine-tuned VLA | #40 |
-| A4 | VLA + temporal context | #42 |
-| A5 | VLA with language masked/removed | #50 |
-| A6 | CARLA-only vs real-world pretrain → CARLA adapt | #48, #49, #53 |
+| A1 | CNN behaviour-cloning baseline | #11, #13 |
+| A2 | Frozen VLM + learned head | #15 |
+| A3 | LoRA-fine-tuned VLA | #16 |
+| A4 | VLA + temporal context | #17 |
+| A5 | VLA with language masked/removed | #21 |
+| A6 | CARLA-only vs real-world pretrain → CARLA adapt | #20, #20, #20 |
 
 ## Log
 

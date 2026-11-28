@@ -3,7 +3,7 @@
 machine: a100
 device: cuda
 gpus: [0]                    # one A100 by default; extra GPUs only for justified parallel runs
-precision: bf16              # verify support in #4 before relying on it
+precision: bf16              # verify support in #3 before relying on it
 paths:
   repo_root: .
   work_root: ${DRIVEVLA_WORK}   # set via env var on the server

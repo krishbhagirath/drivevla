@@ -1,5 +1,5 @@
 # RTX 4090 simulation (Machine C). UNVERIFIED: python version must match the CARLA
-# client wheel shipped with the chosen CARLA release (#6). CARLA client installed separately:
+# client wheel shipped with the chosen CARLA release (#4). CARLA client installed separately:
 #   pip install <CARLA_ROOT>/PythonAPI/carla/dist/carla-<version>-<python-tag>.whl
 name: drivevla-sim
 channels: [conda-forge]

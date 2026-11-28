@@ -19,7 +19,7 @@ body:
     validations: {required: true}
   - type: input
     id: deps
-    attributes: {label: Dependencies, placeholder: "#4, #9"}
+    attributes: {label: Dependencies, placeholder: "#3, #6"}
   - type: dropdown
     id: execution
     attributes:

@@ -24,13 +24,13 @@ Read this first in every session. It is the contract for how work happens in thi
 |---|---|---|
 | Local Windows laptop (CPU) | dev, CPU tests, permanent archive | ≤ ~100 GB total project footprint |
 | Shared A100 server (no admin, shared drive ~94% full) | training, feature extraction, LoRA, offline eval | **≤ ~15 GB peak additional disk**; 1 GPU by default |
-| RTX 4090 machine (specs unverified until #5) | CARLA, data collection, closed-loop eval, videos | TBD by #5 |
+| RTX 4090 machine (specs unverified until #4) | CARLA, data collection, closed-loop eval, videos | TBD by #4 |
 
 - **Check free space before any download/transfer** and respect `configs/hardware/*.local.yaml` budgets. Measure real sizes before downloading models or datasets.
 - **Never delete the only copy** of a dataset shard or checkpoint. Deletion code must verify an archived copy (manifest + checksum) exists first.
 - **Never modify system drivers or existing shared conda environments.** Create new, isolated envs; ask before installing anything system-wide.
 - **One training job at a time** on the shared server by default; running a second (e.g. on another GPU) needs a justification and a check of CPU/dataloader contention. Single-process offline eval alongside training is fine.
-- No persistent network link between machines: code via GitHub; data/checkpoints via checksum-verified compressed files (`scripts/data/transfer*`, issue #7).
+- No persistent network link between machines: code via GitHub; data/checkpoints via checksum-verified compressed files (`scripts/data/transfer*`, issue #5).
 - Save LoRA adapters + head weights, not full backbone copies. Rotate checkpoints.
 
 ## Dependency isolation

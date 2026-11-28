@@ -35,7 +35,7 @@ If you can write the code but not run it, open the PR with CPU tests and leave a
 ## Never commit
 
 - Credentials, tokens, SSH keys, hostnames, usernames, private IPs, or personal machine details.
-- Datasets, images, videos, model weights, checkpoints, or LoRA adapters (use the transfer workflow, issue #7).
+- Datasets, images, videos, model weights, checkpoints, or LoRA adapters (use the transfer workflow, issue #5).
 - Files > 1 MB (enforced by `tests/test_repo_hygiene.py`).
 
 ## Results
