@@ -1,0 +1,11 @@
+# Local CPU development (Machine A, CI-equivalent). Versions pinned in #2.
+name: drivevla-cpu
+channels: [conda-forge]
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cpu
+      - torch
+      - torchvision
+      - -e ".[dev,data,viz]"

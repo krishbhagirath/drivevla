@@ -1,0 +1,18 @@
+name: Bug report
+description: Something is broken.
+labels: []
+body:
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: Include the exact command and full error output.}
+    validations: {required: true}
+  - type: dropdown
+    id: machine
+    attributes: {label: Machine, options: [local, A100 server, RTX 4090, CI]}
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: Expected behaviour}
+  - type: input
+    id: commit
+    attributes: {label: Commit SHA}

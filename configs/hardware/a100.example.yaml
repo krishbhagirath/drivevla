@@ -1,0 +1,18 @@
+# Machine B — shared A100 training server. Copy to a100.local.yaml (gitignored).
+# Never put hostnames, usernames or credentials in tracked files.
+machine: a100
+device: cuda
+gpus: [0]                    # one A100 by default; extra GPUs only for justified parallel runs
+precision: bf16              # verify support in #4 before relying on it
+paths:
+  repo_root: .
+  work_root: ${DRIVEVLA_WORK}   # set via env var on the server
+  hf_home: ${DRIVEVLA_WORK}/hf  # keep HF downloads inside the budgeted directory
+  cache_root: ${DRIVEVLA_WORK}/shard_cache
+  checkpoint_root: ${DRIVEVLA_WORK}/checkpoints
+storage:
+  budget_gb: 15              # peak ADDITIONAL footprint (env + weights + shards + ckpts)
+  shard_cache_gb: 6
+  checkpoint_keep_last: 2
+  min_free_gb: 60            # shared drive: never push it toward full
+  is_permanent_archive: false   # never the only copy of anything

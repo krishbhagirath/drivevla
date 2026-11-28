@@ -1,0 +1,12 @@
+# A100 training (Machine B). UNVERIFIED: CUDA wheel choice and total size are checked in #4
+# before this env is created. Driver reports CUDA 12.2 -> start with cu121 wheels.
+name: drivevla-train
+channels: [conda-forge]
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu121
+      - torch
+      - torchvision
+      - -e ".[dev,data,train,vlm]"

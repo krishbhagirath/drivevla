@@ -1,0 +1,37 @@
+name: Engineering task
+description: An implementation or execution task with clear acceptance criteria.
+labels: []
+body:
+  - type: textarea
+    id: objective
+    attributes: {label: Objective, description: What this accomplishes and why it matters.}
+    validations: {required: true}
+  - type: textarea
+    id: tasks
+    attributes: {label: Implementation tasks, value: "- [ ] "}
+    validations: {required: true}
+  - type: textarea
+    id: deliverables
+    attributes: {label: Expected deliverables}
+  - type: textarea
+    id: acceptance
+    attributes: {label: Acceptance criteria, description: Measurable conditions for done.}
+    validations: {required: true}
+  - type: input
+    id: deps
+    attributes: {label: Dependencies, placeholder: "#4, #9"}
+  - type: dropdown
+    id: execution
+    attributes:
+      label: Execution requirements
+      options: [any machine (CPU), local storage, A100 server, RTX 4090, cross-machine]
+    validations: {required: true}
+  - type: textarea
+    id: testing
+    attributes: {label: Testing requirements}
+  - type: textarea
+    id: resources
+    attributes: {label: Resource considerations, description: GPU / RAM / disk / transfer size.}
+  - type: dropdown
+    id: complexity
+    attributes: {label: Estimated complexity, options: [small, medium, large]}

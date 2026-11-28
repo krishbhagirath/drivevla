@@ -1,0 +1,12 @@
+# Machine A — local development + permanent archive (Windows laptop, CPU / integrated GPU).
+# Copy to configs/hardware/local.local.yaml (gitignored) and fill in real paths.
+machine: local
+device: cpu
+paths:
+  repo_root: .                       # resolved relative to the repo
+  archive_root: D:/drivevla-archive  # EXAMPLE ONLY — permanent dataset + checkpoint archive
+  cache_root: ./cache
+storage:
+  budget_gb: 100            # hard ceiling for everything DriveVLA stores on this machine
+  min_free_gb: 25           # refuse to write if free space would drop below this
+  is_permanent_archive: true

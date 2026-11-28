@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drivevla"
+version = "0.0.1"
+description = "Vision-Language-Action driving policy trained by imitation learning and evaluated closed-loop in CARLA (research, simulation only)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+# Core deps must stay light: importing `drivevla` must never require torch, transformers or carla.
+dependencies = [
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# Versions for heavy extras are intentionally unpinned here; pinned, verified
+# versions live in envs/*.yml once issues #2 and #4 are complete.
+dev = ["pytest>=7.4", "ruff>=0.5"]
+data = ["opencv-python-headless>=4.8", "pillow>=10.0", "tqdm>=4.66"]
+train = ["torch>=2.2", "torchvision>=0.17", "tqdm>=4.66", "tensorboard>=2.15"]
+vlm = ["transformers>=4.45", "peft>=0.12", "accelerate>=0.33", "safetensors>=0.4"]
+viz = ["matplotlib>=3.8", "opencv-python-headless>=4.8"]
+# The CARLA Python client is installed from the matching CARLA release (see docs/hardware.md),
+# not from this file, because the client version must match the simulator server exactly.
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM"]
+ignore = ["E501"]  # formatter owns line length
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "gpu: requires a CUDA GPU (skipped in CI)",
+    "carla: requires a running CARLA server (skipped in CI)",
+    "slow: long-running test",
+]

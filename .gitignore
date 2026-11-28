@@ -1,0 +1,95 @@
+# ---------------------------------------------------------------------------
+# DriveVLA .gitignore
+# Rule of thumb: code, small configs and docs are tracked. Data, weights,
+# logs, machine-specific configs and anything secret are NOT.
+# ---------------------------------------------------------------------------
+
+# --- Large artifacts: never commit ---------------------------------------
+data/*
+!data/.gitkeep
+checkpoints/*
+!checkpoints/.gitkeep
+outputs/
+runs/
+wandb/
+mlruns/
+lightning_logs/
+cache/
+.cache/
+hf_cache/
+*.tar
+*.tar.gz
+*.tgz
+*.zst
+*.zip
+*.7z
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.onnx
+*.engine
+*.npz
+*.npy
+*.h5
+*.hdf5
+*.parquet
+*.mp4
+*.avi
+*.mkv
+*.log
+
+# --- Machine-specific configuration (copy from *.example.yaml) -----------
+configs/hardware/*.local.yaml
+configs/**/*.local.yaml
+*.local.yaml
+*.local.yml
+
+# --- Secrets / credentials ---------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+secrets.*
+credentials*.json
+.netrc
+.huggingface/
+hf_token*
+
+# --- CARLA installs (live outside the repo; guard anyway) ----------------
+CARLA_*/
+carla_install/
+
+# --- Python --------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.python-version
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+.ipynb_checkpoints/
+
+# --- Editors / OS --------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Claude Code local settings -----------------------------------------
+.claude/settings.local.json
