@@ -22,6 +22,8 @@ Labels separate **who can write the code** from **where it must run**:
 | `type:implementation` | Mostly code; testable without special hardware. |
 | `type:execution` | Mostly running something on specific hardware and reporting results. |
 
+Every task is split into a **code** issue (`type:implementation`, any machine) and, where hardware is needed, a separate **run** issue (`type:execution`, title starts with `Run:`). Code issues never need server access, a GPU or CARLA.
+
 If you can write the code but not run it, open the PR with CPU tests and leave a precise "how to validate on <machine>" section. Someone with access runs it and posts the output.
 
 ## Standards
