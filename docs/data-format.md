@@ -27,9 +27,41 @@ A shard groups whole episodes (no episode split across train/val/test). Inside a
 | `<key>.jpg` | front RGB |
 | `<key>.json` | per-sample record (below) |
 
+| `<episode_id>/poses.npz` | 20 Hz pose log for the whole episode |
+| `<episode_id>/camera.json` | optional camera calibration, for drawing only |
+
 Per-episode high-rate pose logs (e.g. 20 Hz) are stored as `<episode_id>/poses.npz` so future waypoints can be regenerated at any horizon/spacing without re-collecting. `PoseLog` defines its columns: `t, x, y, z, yaw, speed` (ENU, radians, speed signed along ego x).
 
 Episode ids may only use letters, digits, `-` and `_`: they become tar keys, and a dot would split a WebDataset key.
+
+### Raw episodes (what the recorder writes)
+
+One folder per finished episode. `scripts/data/make_shards.py` turns these into shards. Failed episodes should not be left in this folder.
+
+| File | Content |
+|---|---|
+| `<episode_id>/frames.jsonl` | one record per frame, as below but **without** `labels`; those are computed from the pose log when sharding |
+| `<episode_id>/images/<frame:06d>.jpg` | the image for each record |
+| `<episode_id>/poses.npz` | `PoseLog`, on the same clock as the frame timestamps |
+| `<episode_id>/camera.json` | optional `drivevla.data.camera.Camera` fields: intrinsics in pixels and mounting pose in the ego frame. Pitch is positive nose down, the opposite of CARLA. |
+
+Source, town, weather and route must stay the same for a whole episode, because the split depends on them. Frames with no known future waypoint are dropped. `drivevla.data.synthetic` writes small fake episodes in this layout.
+
+### Building and checking shards
+
+- Build: `python scripts/data/make_shards.py --raw /ABS/raw --out /ABS/shards --hardware-config configs/hardware/local.local.yaml --storage-root /ABS`
+- Check: `python scripts/data/validate.py --shards /ABS/shards` (exits 1 if it finds a problem)
+- Summarise: `python scripts/data/stats.py --shards /ABS/shards --json /ABS/stats.json --grid /ABS/grid.jpg`
+
+Building again after recording more only adds new shards. Different label, image or split settings need a new output folder.
+
+Each manifest entry's `meta` holds the `split_id`, label and image settings, the episode ids, and the command of every sample as run lengths (which the sampler uses for balancing).
+
+### Streaming with a small disk
+
+`ShardCache` keeps shards under a hard size limit. It only evicts shards that have a verified archive copy, so **copy the archive's manifest to the A100**, not the one from the machine that built the shards. Pin the val shards to keep them local.
+
+`WindowedSampler` holds W shards at a time and visits every sample exactly once per epoch, unless `max_repeat` is above 1. `ShardStream` ties the two together. Its position is a `SamplerState`, which goes in the checkpoint. If the cache fits two windows, the next one downloads in the background.
 
 ## Per-sample record
 

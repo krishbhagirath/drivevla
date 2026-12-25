@@ -33,21 +33,38 @@ class BundleError(ValueError):
     """The bundle cannot be written or is not valid."""
 
 
+def tar_member_size(content_bytes: int) -> int:
+    """Bytes one member takes in a tar: a 512-byte header plus content padded to 512."""
+    return tarfile.BLOCKSIZE + -(-content_bytes // tarfile.BLOCKSIZE) * tarfile.BLOCKSIZE
+
+
+def tar_size(member_bytes: int) -> int:
+    """Size of a tar whose members add up to ``member_bytes``, with its end padding."""
+    end = member_bytes + 2 * tarfile.BLOCKSIZE
+    return -(-end // tarfile.RECORDSIZE) * tarfile.RECORDSIZE
+
+
 def write_tar(
-    out: Path, members: Iterable[tuple[str, Path | bytes]], guard: StorageGuard | None = None
+    out: Path,
+    members: Iterable[tuple[str, Path | bytes]],
+    guard: StorageGuard | None = None,
+    expected_bytes: int | None = None,
 ) -> Path:
     """Write an uncompressed tar (JPEGs and weights barely compress).
 
     The same members always give the same bytes, so a rebuilt tar keeps its checksum. An existing
-    file is never overwritten, because it may be the only copy.
+    file is never overwritten, because it may be the only copy. ``members`` may be a generator if
+    ``expected_bytes`` says how much space to check for.
     """
     out = Path(out)
-    members = list(members)
     if out.exists():
         raise BundleError(f"{out} already exists")
     if guard is not None:
-        sizes = [len(m) if isinstance(m, bytes) else m.stat().st_size for _, m in members]
-        guard.check(sum(size + 1024 for size in sizes) + tarfile.RECORDSIZE)
+        if expected_bytes is None:
+            members = list(members)
+            sizes = [len(m) if isinstance(m, bytes) else m.stat().st_size for _, m in members]
+            expected_bytes = tar_size(sum(map(tar_member_size, sizes)))
+        guard.check(expected_bytes)
     out.parent.mkdir(parents=True, exist_ok=True)
     partial = out.with_name(f".{out.name}.{os.getpid()}.partial")
     try:
