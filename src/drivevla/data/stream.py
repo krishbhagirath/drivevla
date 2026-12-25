@@ -14,8 +14,11 @@ from drivevla.data.splits import require_single_split_id
 from drivevla.utils.manifest import Manifest
 
 
-def select_shards(manifest: Manifest, split: str) -> list[ShardInfo]:
-    """Shards of one split, after checking the whole manifest is safe to train and test on."""
+def select_shards(manifest: Manifest, split: str, source: str | None = None) -> list[ShardInfo]:
+    """Shards of one split, after checking the whole manifest is safe to train and test on.
+
+    ``source`` limits the result to one dataset, for mixing sources at a fixed ratio.
+    """
     entries = list(manifest.entries.values())
     require_single_split_id(str(entry.meta.get("split_id")) for entry in entries)
     if any(entry.meta["labels"] != entries[0].meta["labels"] for entry in entries):
@@ -31,10 +34,10 @@ def select_shards(manifest: Manifest, split: str) -> list[ShardInfo]:
     shards = [
         ShardInfo(entry.path, tuple((c, n) for c, n in entry.meta["commands"]))
         for entry in entries
-        if entry.split == split
+        if entry.split == split and source in (None, entry.source)
     ]
     if not shards:
-        raise ValueError(f"no shards for split {split!r}")
+        raise ValueError(f"no shards for split {split!r} and source {source or 'any'!r}")
     return shards
 
 
@@ -60,7 +63,8 @@ class ShardStream:
         self.cache = cache
         entries = cache.manifest.entries
         largest = sorted((entries[s.name].bytes for s in sampler.shards), reverse=True)
-        needed = sum(largest[: sampler.window]) + sum(entries[name].bytes for name in cache.pinned)
+        self.window_bytes = sum(largest[: sampler.window])  # at most
+        needed = self.window_bytes + cache.pinned_bytes
         if needed > cache.limit_bytes:
             raise ValueError(
                 f"a window of {sampler.window} shards plus pinned shards can take {needed} bytes, "
