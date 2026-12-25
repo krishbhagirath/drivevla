@@ -43,7 +43,8 @@ The VLM does **not** emit text commands for a conventional autopilot. The learne
 | B | Frozen VLM features + learned head | Does pretrained V+L representation help? |
 | C | LoRA-fine-tuned VLM + head | Does adapting the backbone help? |
 | D | + temporal context | Stability, interaction with moving agents |
-| E | Real-world pretraining → CARLA adaptation | Does real-world data help sim driving/generalization? |
+| E | DAgger on the best model | Does learning from its own mistakes reduce crashes? |
+| F (if time) | Real-world pretraining → CARLA adaptation | Does real-world data help sim driving/generalization? |
 
 ## Repository layout
 

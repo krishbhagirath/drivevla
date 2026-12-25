@@ -2,23 +2,23 @@
 
 None of this is part of the initial release. Each item has a `stretch-goal` issue in the "Future Roadmap" milestone. The initial design keeps hooks open for them (instruction `type` field, policy interface returning `aux`, configurable heads).
 
-## Instruction-conditioned adaptive driving
+## More instructions
 
-Extend language from *where* to go to *how* to drive:
-- "Give cyclists additional space."
-- "Drive cautiously in the rain."
-- "Reduce speed around pedestrians."
-- "Maintain additional following distance."
-- "Navigate cautiously through the construction zone."
+Speed, following distance, lane changes and stop/start are part of the initial release. These are not:
+- Warnings: "Watch for people ahead."
+- Overtaking: "Pass the slow truck" / "Stay behind it."
+- Objects and multi-step requests: "Stop at the blue sign", "Turn right, then left."
+- Reacting to the scene: more space for cyclists, slower in rain or near pedestrians.
 
-Requirements before it is meaningful:
-- Demonstrations where the expert's behaviour actually changes with the instruction (parameterised expert: speed caps, lateral offsets, headway), with matched pairs of the same scene under different instructions.
-- Controlled evaluation showing behaviour changes with the instruction and *not* without it (e.g. measured lateral clearance to cyclists, headway distributions).
-- Schema: `instruction.type = "behavior"` is already reserved.
+Each one needs demonstrations where the expert's behaviour really changes with the instruction, and a way to measure it.
+
+## Real-world pretraining
+
+The nuScenes adapter (#19) stays in the repo. Converting the data (#35) and testing whether pretraining on it helps in CARLA (#20) happen only if there's time.
 
 ## Other optional extensions
 
-- **DAgger-style relabelling** — run the learner, have the expert label learner-visited states, aggregate.
+- **RL fine-tuning** — a short RL stage after imitation learning, to try to beat the expert.
 - **Failure-focused data collection** — mine closed-loop failures and collect targeted demonstrations.
 - **Multi-camera perception** — side/rear cameras once single-camera baselines are solid.
 - **Probabilistic trajectory prediction** — multi-modal (mixture/anchor) heads with NLL/minADE.

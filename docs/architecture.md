@@ -67,8 +67,10 @@ Start simple: concatenate pooled features of the last K frames (K≈2–4, at 5 
 - Training instructions are **generated from the route planner's next maneuver** (CARLA `RoadOption` + distance to the junction), never from the ego's future trajectory. Example: "In 25 metres, turn left at the intersection." (#7)
 - Templates are split: train paraphrases vs **held-out paraphrases** for evaluation (#21).
 - The discrete command used by the baseline is derived from the same route context, so both models get the same information.
-- Real-world datasets: distinguish human-authored annotations from programmatically generated instructions in metadata (`instruction_source`) (#19, #19).
-- Extensible: the schema carries `instruction_type` (`navigation` now; `behavior` reserved for the roadmap) so behaviour-level instructions can be added without breaking formats.
+- Real-world datasets: distinguish human-authored annotations from programmatically generated instructions in metadata (`instruction_source`) (#19).
+- **Instruction types in the first release:** direction, speed, stop/start, lane change, following distance, and requests the car should refuse. They can be combined ("turn left and drive slowly") (#7, #43).
+- Style text comes from the settings the expert was given, never from how it ended up driving. The CNN baseline gets the same settings as switches, so the comparison stays fair (#11).
+- The main language test runs the same scene with two different instructions and only counts if the car gets both right. Some direction + style combinations are kept out of training (#21, #36).
 
 ## 4. Where things run
 
