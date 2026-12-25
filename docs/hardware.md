@@ -60,6 +60,59 @@ No persistent link between B and C. Everything is designed to work with offline,
 - Archive of record: machine A (or C if #4 shows more space). B never holds the only copy.
 - Deletion policy: a shard/checkpoint may be deleted from B or C only after the manifest shows a verified copy in the archive.
 
+## Transfer workflow
+
+**Draft: the commands below have not been run between the real machines yet. #26 does that.**
+
+Each folder of files that moves has a `manifest.json` next to it with the size and SHA-256 of every file. The rule is: pack, copy, verify at the destination, and only then delete at the source.
+
+Replace `<sim>`, `<a100>` and `<archive>` with your own SSH host aliases, and the `/ABS/...` paths with real ones. Don't commit either.
+
+**1. Pack on the source machine.** `--hardware-config` is where the disk budget comes from. The write is refused if it would go over.
+
+`python scripts/data/pack.py episodes/<id> --root /ABS/work --out /ABS/work/out/<name>.tar --manifest /ABS/work/out/manifest.json --hardware-config configs/hardware/rtx4090.local.yaml --storage-root /ABS/work`
+
+**2. Copy.** Re-running the same command resumes an interrupted transfer.
+
+| Direction | Run on | Command |
+|---|---|---|
+| 4090 → archive | archive, Windows | `sftp -a -r <sim>:/ABS/work/out/ D:/ABS/incoming/` |
+| 4090 → archive | archive, Linux or WSL | `rsync -av --partial --append-verify <sim>:/ABS/work/out/ /ABS/incoming/` |
+| archive → A100 | archive, Linux or WSL | `rsync -av --partial --append-verify /ABS/archive/shards/<name>.tar <a100>:/ABS/work/shards/` |
+| archive → A100 | archive, Windows | `scp D:/ABS/archive/shards/<name>.tar <a100>:/ABS/work/shards/` (does not resume) |
+| A100 → archive | archive, Windows | `sftp -a <a100>:/ABS/work/out/<run>.tar D:/ABS/incoming/` |
+| archive → 4090 | archive, Linux or WSL | `rsync -av --partial --append-verify /ABS/archive/checkpoints/<run>.tar <sim>:/ABS/work/checkpoints/` |
+
+If verification says a file is corrupt, delete that copy and transfer it again. `--append-verify` skips files that already have the right size, so it will not repair one.
+
+**3. Verify at the destination.** Exits 1 on any missing or corrupt file.
+
+`python scripts/data/verify_manifest.py --manifest /ABS/dest/manifest.json --root /ABS/dest`
+
+On the archive, also record the verified copies. `--merge` adds a new batch to the archive's own manifest and checks only that batch. File names have to be unique across batches:
+
+`python scripts/data/verify_manifest.py --manifest /ABS/archive/manifest.json --merge /ABS/archive/incoming-manifest.json --root /ABS/archive --record laptop --archive`
+
+**4. Clean up the source.** Copy the archive's manifest back, then do a dry run. Add `--delete` when the list looks right:
+
+`python scripts/data/safe_cleanup.py <name>.tar --manifest /ABS/work/out/manifest.json --root /ABS/work/out --archive-manifest /ABS/work/archive-manifest.json`
+
+It refuses if the archive has no verified copy, if the local file differs from the archived one, or if the folder is itself an archive.
+
+### Checkpoint bundles
+
+`drivevla.utils.bundle.pack_checkpoint` writes one tar per run and `unpack_checkpoint` reads it back:
+
+| Member | Content |
+|---|---|
+| `bundle.json` | bundle version, git SHA, weight file names |
+| `config.yaml` | fully resolved config, including the backbone id |
+| `metrics.json` | offline metrics at export time |
+| `weights/head.*` | trajectory head and fusion weights (required) |
+| `weights/adapter.*` | LoRA adapter, if there is one |
+
+Backbone weights are never included.
+
 ## Remote command conventions
 
 - Humans run all ssh/scp. Instructions to them are **single-line** commands (`&&`-chained), absolute paths, long jobs inside `tmux`.
