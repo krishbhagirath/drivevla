@@ -155,3 +155,12 @@ def test_bad_pose_logs_are_rejected(field: str, value: list[float], match: str) 
 def test_bad_label_config_is_rejected(kwargs: dict) -> None:
     with pytest.raises(ValueError):
         LabelConfig(**kwargs)
+
+
+def test_heading_is_interpolated_across_the_pi_seam() -> None:
+    log = _circle(20.0, 8.0, start_yaw=3.0)
+    seam = int(np.flatnonzero(np.diff(log.yaw) < -math.pi)[0])
+    labels = make_labels(log, t=float(log.t[seam] + 0.025))
+    phi = 8.0 * 0.5 / 20.0
+    expected = (20 * math.sin(phi), 20 * (1 - math.cos(phi)))
+    assert labels.waypoints[0] == pytest.approx(expected, abs=5e-3)  # linear-interp chord error
