@@ -139,15 +139,20 @@ def test_cleanup_refuses_unknown_and_missing_files(manifest: Manifest, root: Pat
     assert "not in the manifest" in reasons["shards/other.tar"]
 
 
-def test_cleanup_refuses_inside_an_archive_even_through_a_symlink(
-    manifest: Manifest, root: Path, tmp_path: Path
-) -> None:
+def test_cleanup_refuses_inside_an_archive(manifest: Manifest, root: Path) -> None:
     manifest.record_location("shards/a.tar", "laptop", archive=True)
+    mark_archive_root(root)
+    assert "inside an archive" in _reasons(manifest, root, ["shards/a.tar"])["shards/a.tar"]
+
+
+def test_cleanup_refuses_a_symlink_into_an_archive_subfolder(root: Path, tmp_path: Path) -> None:
     mark_archive_root(root)
     link = tmp_path / "link"
     try:
-        link.symlink_to(root, target_is_directory=True)
+        link.symlink_to(root / "shards", target_is_directory=True)
     except OSError:
         pytest.skip("symlinks unavailable")
-    for view in (root, link):
-        assert "inside an archive" in _reasons(manifest, view, ["shards/a.tar"])["shards/a.tar"]
+    manifest = Manifest()
+    manifest.add_file(link, "a.tar")
+    manifest.record_location("a.tar", "laptop", archive=True)
+    assert "inside an archive" in _reasons(manifest, link, ["a.tar"])["a.tar"]
