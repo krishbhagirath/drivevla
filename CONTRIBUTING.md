@@ -10,19 +10,17 @@
 
 ## Implementation vs execution
 
-Labels separate **who can write the code** from **where it must run**:
+Labels say where an issue gets done:
 
 | Label | Meaning |
 |---|---|
-| `hardware:any` | Implement and validate on any machine (CPU, unit tests). |
-| `hardware:local-storage` | Must run where the permanent archive lives. |
-| `hardware:a100` | Final execution needs the A100 server. |
-| `hardware:rtx4090` | Final execution needs the RTX 4090 + CARLA. |
-| `hardware:cross-machine` | Needs coordinated steps on two or more machines. |
-| `type:implementation` | Mostly code; testable without special hardware. |
-| `type:execution` | Mostly running something on specific hardware and reporting results. |
+| `code` | Write and test it on any laptop. No GPU, server access or CARLA needed. |
+| `a100` | Runs on the A100 server. |
+| `4090` | Runs on the RTX 4090 with CARLA. |
+| `stretch-goal` | Only if there's time. |
+| `blocked` | Waiting on something outside the repo. |
 
-Every task is split into a **code** issue (`type:implementation`, any machine) and, where hardware is needed, a separate **run** issue (`type:execution`, title starts with `Run:`). Code issues never need server access, a GPU or CARLA.
+An issue with both `a100` and `4090` needs both machines. Where hardware is needed, the code and the run are separate issues.
 
 If you can write the code but not run it, open the PR with CPU tests and leave a precise "how to validate on <machine>" section. Someone with access runs it and posts the output.
 
