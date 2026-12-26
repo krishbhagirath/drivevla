@@ -1,0 +1,7 @@
+{
+  "version": "v1",
+  "salt": "drivevla-v1",
+  "val_fraction": 0.1,
+  "test_towns": ["Town05"],
+  "test_weathers": ["WetSunset", "SoftRainSunset"]
+}
