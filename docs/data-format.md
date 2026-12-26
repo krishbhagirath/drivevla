@@ -63,6 +63,10 @@ Each manifest entry's `meta` holds the `split_id`, label and image settings, the
 
 `WindowedSampler` holds W shards at a time and visits every sample exactly once per epoch, unless `max_repeat` is above 1. `ShardStream` ties the two together. Its position is a `SamplerState`, which goes in the checkpoint. If the cache fits two windows, the next one downloads in the background.
 
+### Mixing CARLA and real data
+
+`MixedStream` interleaves one `ShardStream` per source at a fixed ratio. With two sources, every batch is within one sample of the exact ratio. Get each source's shards with `select_shards(manifest, split, source=...)`. Its position is a `MixState`, which goes in the checkpoint instead of the `SamplerState`.
+
 ## Per-sample record
 
 ```jsonc
@@ -94,7 +98,8 @@ Rules:
 - `controls`, `events` and the world pose are not inputs either. `controls` is the expert's answer at time t, and a world pose lets a model memorise the map.
 - Waypoints past the end of an episode, or inside a gap in the pose log (> 0.25 s by default), are `null`. They are never padded. `Labels.to_arrays()` returns a mask that losses and metrics must apply.
 - `instruction.source` ∈ {`template`, `human`, `llm_paraphrase`, `derived_from_future`}; reported separately in evaluation.
-- Real-world adapters fill unavailable fields with `null` and declare availability in the manifest.
+- Real-world adapters fill unavailable fields with `null`. See `docs/datasets.md` for what nuScenes provides.
+- Normalise telemetry per source, using train samples only. `scripts/data/stats.py --json` reports the mean and std of each channel by source.
 
 ## Splits
 

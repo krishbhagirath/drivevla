@@ -206,7 +206,9 @@ def make_shards(
     # Plan new shards from new episodes.
     infos: list[EpisodeInfo] = []
     sizes: dict[str, int] = {}
-    for folder in sorted(p for p in raw.iterdir() if p.is_dir() and p.name not in done):
+    for folder in sorted(
+        p for p in raw.iterdir() if p.is_dir() and p.name not in done and not p.name.startswith(".")
+    ):
         samples = _read_samples(folder, labels)
         infos.append(_episode_info(samples))
         sizes[folder.name] = _episode_bytes(folder, samples, images)

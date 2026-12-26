@@ -179,6 +179,10 @@ class ShardCache:
 
     # --- Space ---
 
+    @property
+    def pinned_bytes(self) -> int:
+        return self._total(self.pinned)
+
     def _total(self, names: Iterable[str]) -> int:
         return sum(self.manifest.entries[name].bytes for name in names)
 

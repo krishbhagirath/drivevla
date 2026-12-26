@@ -5,6 +5,7 @@ import json
 import sys
 from pathlib import Path
 
+from drivevla.data.mixing import telemetry_stats
 from drivevla.data.sharding import MANIFEST_NAME
 from drivevla.data.validation import dataset_stats, format_stats, sample_grid
 from drivevla.utils.manifest import Manifest
@@ -24,7 +25,12 @@ def main() -> int:
         stats = dataset_stats(manifest, args.shards)
         print(format_stats(stats))
         if args.json:
-            args.json.write_text(json.dumps({**stats, "seed": args.seed}, indent=2) + "\n")
+            report = {
+                **stats,
+                "train_telemetry_by_source": telemetry_stats(manifest, args.shards),
+                "seed": args.seed,
+            }
+            args.json.write_text(json.dumps(report, indent=2) + "\n")
         if args.grid:
             sample_grid(manifest, args.shards, args.rows, args.columns, args.seed).save(args.grid)
     except (ValueError, OSError) as err:
