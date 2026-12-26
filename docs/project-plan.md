@@ -6,8 +6,8 @@ Snapshot of the plan (2026-12-24). The GitHub issues are the source of truth.
 
 Every piece of work is either a **code** issue or a **run** issue.
 
-- **Code issues** (`type:implementation`, `hardware:any`) can be done on any laptop. They're tested on CPU in CI and need no server access, GPU or CARLA.
-- **Run issues** (`type:execution`, titles start with `Run:`) need a specific machine. Whoever has access runs the code from the linked code issue and posts the results.
+- **Code issues** (tagged `code`) can be done on any laptop. They're tested on CPU in CI and need no server access, GPU or CARLA.
+- **Run issues** (tagged `a100` and/or `4090`) need a specific machine. Whoever has access runs the code from the linked code issue and posts the results.
 
 So the code side never waits on hardware access, and the people with machine access mostly run things and report back.
 

@@ -79,7 +79,7 @@ Three machines with different jobs and **no persistent link between them**. Code
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md). Issues carry `hardware:*` labels that say **where a task must run**, not who may write it — anyone can implement almost anything.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). Issues tagged `code` can be done on any laptop. `a100` and `4090` mean the work runs on that machine.
 
 ## License
 
