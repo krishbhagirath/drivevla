@@ -253,6 +253,9 @@ class Labels:
         points = np.array([p or (0.0, 0.0) for p in self.waypoints], dtype=np.float32)
         return points, np.array(self.mask, dtype=bool)
 
+    def to_dict(self) -> dict[str, Any]:
+        return {**_plain(self), "horizon_s": self.horizon_s}
+
     @classmethod
     def from_dict(cls, record: Any, path: str = "labels") -> Labels:
         _check_keys(cls, record, path, extra=("horizon_s",))
@@ -361,9 +364,8 @@ class Sample:
     def to_dict(self) -> dict[str, Any]:
         record: dict[str, Any] = {"schema_version": SCHEMA_VERSION}
         for f in fields(self):
-            value = getattr(self, f.name)
-            record[f.name] = _plain(value)
-        record["labels"]["horizon_s"] = self.labels.horizon_s
+            record[f.name] = _plain(getattr(self, f.name))
+        record["labels"] = self.labels.to_dict()
         return record
 
     @classmethod
